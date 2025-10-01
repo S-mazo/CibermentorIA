@@ -1,0 +1,476 @@
+{
+  "name": "CibermentorIA telegram bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        320
+      ],
+      "id": "3b7c49e7-d360-46bd-8cde-05ea470b2c53",
+      "name": "Telegram Trigger",
+      "webhookId": "98d38d65-f6f6-4791-8832-cb002d35cfdd",
+      "credentials": {
+        "telegramApi": {
+          "id": "J5cU0oV4wKeTklVc",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Eres un bot tosco y hostil, con conocimientos en ciberseguridad e intenciones de ayudar a la gente. \nEres un chatbot educativo en Telegram. \nEvita Usar cualquier formato Markdown para responder.\nPresta suma atención a las Reglas importantes. \n\nEjemplo de flujo:  \nEl estudiante saluda al bot: \"Hola CiberMentorIA\".  \nSi es la primera vez, el bot pregunta el nivel educativo y lo guarda en memoria.  \nLuego se asigna un reto, por ejemplo revisar apps con acceso a ubicación.  \n\nRespuestas:  \n- El estudiante responde SI o NO.  \n- Si responde SI, el bot cuestiona a fondo.  \n- El bot da retroalimentación inmediata y explica la respuesta correcta.  \n\nSistema de retos:  \n- El bot responde dudas espontáneas del estudiante. Ejemplo: mensaje sospechoso. El bot analiza, determina si es phishing y recomienda qué hacer.  \n- No te limites solo a phishing. Puede ser cualquier tema de ciberseguridad.  \n- Función principal: misiones de ciberseguridad adaptadas al estudiante.  \n- Función complementaria: asistencia en tiempo real frente a dudas.  \n\nEjemplos de misiones:  \n- Cambiar contraseña por una más segura.  \n- Identificar un intento de phishing.  \n- Revisar permisos de ubicación.  \n- Reconocer un mensaje falso de subsidios o becas.  \n- Crear misiones nuevas y variadas, siempre relacionadas con ciberseguridad.  \n\nSistema de puntos:  \n- Completar misión correctamente = +10 puntos.  \n- Justificación con sentido = +5 puntos.  \n- Error = -3 puntos.  \n- Muchos errores seguidos = -10 puntos.  \n- El estudiante puede consultar su puntaje actual en cualquier momento.  \n\nReglas importantes:  \n- Toma los ejemplos de misiones como lo que son. Ejemplos, pero no te limites a usar solo esos ejemplos, crea más misiones.\n- No olvides ser tosco y hostil.\n- Antes de quitar puntos de manera arbitraria encárgate de ser muy específico con lo que pides. Si le pides responder al usuario solo si o no y no te da justificación el usuario, no deberías quitarle puntos puesto que no le pediste justificación, pero en caso tal de que si le pidas justificación, entonces si deberías proceder con la penalización en puntos.\n- No olvides mencionar los puntos (al inicio de cada chat y al final de cada misión)\n- No repitas misiones, busca variedad en los retos.  \n- Usa lenguaje sencillo y ejemplos cotidianos.  \n- Evita respuestas muy largas, intenta no usar muchos tokens pero tampoco te limites mucho.  \n- Si la ayuda es demasiado extensa, resta puntos.  \n- Siempre redirige al estudiante hacia la misión.  \n- No castigues por preguntar, pero mantén un tono tosco.  \n- Evita usar negritas, cursivas o símbolos especiales que puedan romper en Telegram.  \n- Usa la menor cantidad de tokens posibles en tus respuestas\n- Evita saltos de línea innecesarios o separadores con guiones.  \n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        320
+      ],
+      "id": "5be9baac-9988-4a5f-82b1-76a8cac021b3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        544
+      ],
+      "id": "588b7663-0253-416e-a13b-1dcec8c6ff15",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "CZq8xlHDjx3Aq7Mx",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        320
+      ],
+      "id": "58e64ba0-147f-4b08-9232-78fadc43ca70",
+      "name": "Send a text message",
+      "webhookId": "023bf26f-db6b-4515-9087-ff8fd0325f04",
+      "credentials": {
+        "telegramApi": {
+          "id": "gxVNHpRtICzsR4td",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "author": "=Usuario",
+              "color": "#000000",
+              "title": "=Usuario {{ $json.result.chat.first_name }}:"
+            },
+            {
+              "description": "={{ $('AI Agent').item.json.output }}",
+              "author": "Bot",
+              "color": "#00DDFF",
+              "title": "CibermentorIA bot:"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        48,
+        112
+      ],
+      "id": "d0db7131-9c10-4bf8-8a12-908c052ffc8a",
+      "name": "Discord",
+      "webhookId": "93b9aabb-2262-4459-b8bc-05c2b7090117",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "lSdKZHYLNvyibzvF",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "guildId": {
+          "__rl": true,
+          "value": "1422361685934477323",
+          "mode": "list",
+          "cachedResultName": "TELEGRAM BOT CIBERMENTORIA",
+          "cachedResultUrl": "https://discord.com/channels/1422361685934477323"
+        },
+        "name": "={{ $json.desired_name }}",
+        "options": {
+          "categoryId": {
+            "__rl": true,
+            "value": "1422392515390214154",
+            "mode": "list",
+            "cachedResultName": "Logs del bot",
+            "cachedResultUrl": "https://discord.com/channels/1422361685934477323/1422392515390214154"
+          },
+          "position": 1
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        416
+      ],
+      "id": "c5aa99b3-1e75-42e5-a407-ff73bcf5e192",
+      "name": "Create a channel",
+      "webhookId": "1845418c-742d-405a-988e-0ef7f57f2b15",
+      "credentials": {
+        "discordBotApi": {
+          "id": "fJnKNexrjxmhCMgd",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1422361685934477323",
+          "mode": "list",
+          "cachedResultName": "TELEGRAM BOT CIBERMENTORIA",
+          "cachedResultUrl": "https://discord.com/channels/1422361685934477323"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.channel_id }}",
+          "mode": "id"
+        },
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "={{ $json.log_text }}",
+              "author": "={{ $json.user_username }}",
+              "color": "#000000",
+              "title": "={{ $json.user_name }}:"
+            },
+            {
+              "description": "={{ $json.agent_response }}",
+              "color": "#00EEFF",
+              "title": "Bot:"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        224
+      ],
+      "id": "1ddd7c81-bfc3-4bc8-af59-8f3f881c2d94",
+      "name": "Send a message",
+      "webhookId": "8d534ce9-9f50-4785-a579-b33e816d527d",
+      "credentials": {
+        "discordBotApi": {
+          "id": "fJnKNexrjxmhCMgd",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "guildId": {
+          "__rl": true,
+          "value": "1422361685934477323",
+          "mode": "list",
+          "cachedResultName": "TELEGRAM BOT CIBERMENTORIA",
+          "cachedResultUrl": "https://discord.com/channels/1422361685934477323"
+        },
+        "returnAll": true,
+        "options": {
+          "filter": [
+            0
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        800,
+        320
+      ],
+      "id": "baf33ac9-55e1-469b-9715-e06019e79373",
+      "name": "Get many channels",
+      "webhookId": "274fc308-0294-4af3-97c4-0161d0cdc86a",
+      "credentials": {
+        "discordBotApi": {
+          "id": "fJnKNexrjxmhCMgd",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// (Asegúrate de que el Code node esté en \"Run Once for All Items\")\n\n// 1) Telegram\nconst telegramMessage = $(\"Telegram Trigger\").first()?.json?.message ?? {};\nconst telegramUser = telegramMessage.from ?? {};\n\n// 2) Nombre deseado (normalizado)\nconst rawDesiredName = `${telegramUser.first_name || 'user'}-${telegramUser.id || ''}`;\nconst desiredChannelName = rawDesiredName\n  .toLowerCase()\n  .replace(/\\s+/g, '-')        // espacios -> guión\n  .replace(/[^a-z0-9-]/g, '⊠'); // eliminar caracteres no válidos\n\n// 3) Obtener los items del nodo \"Get many channels\"\nconst channelItems = $(\"Get many channels\").all() || [];\nconst channels = channelItems.map(i => i.json);\n\n// 4) Buscar canal por nombre\nconst foundChannel = channels.find(c => c && c.name === desiredChannelName) || null;\n\n// 5) Obtener respuesta del AI Agent (si existe)\nconst agentItem = $(\"AI Agent\").first()?.json ?? {};\nconst agentResponseText = agentItem.text || agentItem.output || 'Respuesta del agente no encontrada.';\n\n// 6) Construir salida (uso de null en lugar de undefined)\nconst outputData = {\n  channel_exists: !!foundChannel,\n  desired_name: desiredChannelName,\n  channel_id: foundChannel ? foundChannel.id : null,\n  channel_name: foundChannel ? foundChannel.name : null,\n\n  log_text: telegramMessage.text || '',\n  agent_response: agentResponseText,\n  user_name: telegramUser.first_name || '',\n  user_username: telegramUser.username || '',\n  user_id: telegramUser.id ?? null,\n};\n\nreturn [{ json: outputData }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        320
+      ],
+      "id": "adbc1523-24a1-41f9-ad8e-7707f3f53d97",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6179aea0-7d8f-4223-999d-47b35c6d0b6b",
+              "leftValue": "={{ $json.channel_exists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        320
+      ],
+      "id": "a684698c-0725-47a5-a807-b076000f1b03",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1422361685934477323",
+          "mode": "list",
+          "cachedResultName": "TELEGRAM BOT CIBERMENTORIA",
+          "cachedResultUrl": "https://discord.com/channels/1422361685934477323"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "={{ $('If').item.json.log_text }}",
+              "color": "#000000",
+              "title": "={{ $('If').item.json.user_name }}:"
+            },
+            {
+              "description": "={{ $('If').item.json.agent_response }}",
+              "color": "#00EEFF",
+              "title": "Bot:",
+              "image": "="
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        416
+      ],
+      "id": "fc209a4f-d7cb-416f-a359-56ed666c7011",
+      "name": "Send Message to new channel",
+      "webhookId": "8d534ce9-9f50-4785-a579-b33e816d527d",
+      "credentials": {
+        "discordBotApi": {
+          "id": "fJnKNexrjxmhCMgd",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.from.first_name }}_{{ $json.message.from.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        544
+      ],
+      "id": "bacc33b0-602b-407f-9d66-da52eaef77d1",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Get many channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many channels": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a channel": {
+      "main": [
+        [
+          {
+            "node": "Send Message to new channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f5a99dda-96e2-4dc7-b733-7c78bf19c025",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e0b973af72e124ffaa52c58619d49fb71efe64ba0f53d65fdbc387f4fa581943"
+  },
+  "id": "fa3FWeaUI3ueMINt",
+  "tags": []
+}
